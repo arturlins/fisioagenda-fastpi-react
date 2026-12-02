@@ -132,9 +132,6 @@ Três formas de exercitar, na ordem de menor atrito:
 | VS Code / JetBrains | `backend/exemplos.http` |
 | Navegador | `/docs`, com login real via Authorization Code + PKCE |
 
-**[`ROTEIRO.md`](ROTEIRO.md)** é o passo a passo completo: subir o ambiente, credenciais, o que
-rodar e onde cada requisito da disciplina está no código.
-
 ### Dados de demonstração
 
 ```bash
@@ -144,7 +141,8 @@ uv run python -m scripts.semear --recriar   # apaga a conta de exemplo antes
 
 Passa pelos serviços da aplicação, não por `INSERT` direto: os usuários criados logam de verdade
 no Keycloak. Um deles é administrador de uma clínica e usuário comum em outra — que é a forma
-mais direta de ver que o papel é **por clínica**, não global.
+mais direta de ver que o papel é **por clínica**, não global. Ao terminar, o comando imprime os
+e-mails, o papel de cada um e a senha de acesso.
 
 A coleção do Postman é gerada, não editada à mão:
 
@@ -188,8 +186,8 @@ CORS da API é essa, e o Keycloak recusa o redirect de qualquer outra. Os endere
 `public/config.json`, lido em tempo de execução e validado na carga (inválido → tela
 "Configuração inválida").
 
-Entre com qualquer usuário do seed (`uv run python -m scripts.semear`; e-mails e senha no
-[`ROTEIRO.md`](ROTEIRO.md)). O Bruno é o melhor para ver o papel por clínica: administrador na
+Entre com qualquer usuário do seed (`uv run python -m scripts.semear`, que imprime e-mails e
+senha ao terminar). O Bruno é o melhor para ver o papel por clínica: administrador na
 Unidade Centro, comum na Unidade Farol.
 
 O que o SPA faz: página de entrada, login pelo Keycloak com Authorization Code + PKCE (S256),
@@ -391,6 +389,9 @@ docker compose up -d
 ```
 
 ## Documentação
+
+As apresentações da disciplina ficam em [`docs/`](docs/), em PDF e PPTX: Keycloak, Terraform e
+SonarQube com Snyk.
 
 O esquema do banco, o plano de implementação, a arquitetura da implantação e os registros de
 decisão arquitetural (ADR) ficam em `.claude/`, fora do controle de versão.
