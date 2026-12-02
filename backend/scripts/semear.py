@@ -39,7 +39,7 @@ from app.services.clinica_service import ClinicaService
 from app.services.conta_service import ContaService
 from app.services.usuario_service import UsuarioService
 
-# Senha de desenvolvimento, documentada no ROTEIRO. Atende à política do realm:
+# Senha de desenvolvimento, impressa no resumo ao final. Atende à política do realm:
 # 10+ caracteres, diferente do nome de usuário e do e-mail.
 SENHA_PADRAO = "FisioAgenda#2026"
 _SENHA_MINIMA = 10
