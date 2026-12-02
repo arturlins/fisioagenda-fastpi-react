@@ -222,6 +222,25 @@ async def test_put_atualiza_e_sincroniza_o_keycloak(
     assert keycloak.usuarios[usuario_comum.keycloak_id]["email"] == email_novo
 
 
+async def test_put_recusa_email_de_outro_usuario_da_conta_com_409(
+    cliente: AsyncClient,
+    como: Any,
+    dono: Usuario,
+    usuario_comum: Usuario,
+    keycloak: KeycloakFalso,
+) -> None:
+    """A recusa acontece antes de tocar o Keycloak: nada a desfazer lá."""
+    como(dono)
+
+    resposta = await cliente.put(
+        f"/api/v1/usuarios/{usuario_comum.public_id}",
+        json={"nome": usuario_comum.nome, "email": dono.email.upper(), "ativo": True},
+    )
+
+    assert resposta.status_code == 409
+    assert keycloak.usuarios == {}
+
+
 async def test_put_nao_permite_virar_dono_da_conta(
     cliente: AsyncClient, como: Any, dono: Usuario, usuario_comum: Usuario, keycloak: KeycloakFalso
 ) -> None:
