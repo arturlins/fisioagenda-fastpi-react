@@ -1,0 +1,11 @@
+# Política do Snyk (https://docs.snyk.io/manage-risk/policies/the-.snyk-file).
+# Toda exclusão aqui é um falso positivo triado, com o motivo ao lado.
+version: v1.25.0
+exclude:
+  global:
+    # Snyk Code: "Hardcoded Non-Cryptographic Secret" na constante VISUALIZADOR_JWT
+    # (triado em 2026-12-02). É o modelo HTML/CSS que o Postman usa para *exibir* o
+    # token na aba Visualize, sem segredo nenhum; a heurística reage ao "JWT" no
+    # nome. O script só gera a coleção do Postman e não entra na imagem de produção.
+    # Continua coberto pelo ruff com as regras de segurança do Bandit (S).
+    - backend/scripts/gerar_colecao_postman.py

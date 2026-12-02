@@ -6,3 +6,4 @@ e2e
 .env*
 Dockerfile
 .dockerignore
+coverage

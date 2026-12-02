@@ -14,5 +14,14 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
     unstubGlobals: true,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      // main.tsx só liga as peças no DOM: o que ele monta já é testado em aplicacao.test.tsx.
+      exclude: ["src/main.tsx", "src/test/**", "src/**/*.test.{ts,tsx}"],
+      // lcov para o SonarQube; text para quem roda no terminal.
+      reporter: ["text", "lcovonly"],
+      thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
+    },
   },
 });

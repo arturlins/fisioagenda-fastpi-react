@@ -1,5 +1,10 @@
 # FisioAgenda
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=arturlins_fisioagenda-fastpi-react&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=arturlins_fisioagenda-fastpi-react)
+[![Cobertura](https://sonarcloud.io/api/project_badges/measure?project=arturlins_fisioagenda-fastpi-react&metric=coverage)](https://sonarcloud.io/summary/new_code?id=arturlins_fisioagenda-fastpi-react)
+[![Vulnerabilidades](https://sonarcloud.io/api/project_badges/measure?project=arturlins_fisioagenda-fastpi-react&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=arturlins_fisioagenda-fastpi-react)
+[![Manutenibilidade](https://sonarcloud.io/api/project_badges/measure?project=arturlins_fisioagenda-fastpi-react&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=arturlins_fisioagenda-fastpi-react)
+
 Sistema interno de agendamento de fisioterapia: multi-clínica, com ficha de evolução e controle
 de mensalidades. Uso exclusivamente interno — o paciente não acessa o sistema.
 
@@ -195,6 +200,7 @@ página, a sessão SSO do Keycloak devolve o usuário sem pedir senha.
 bun run check        # Biome (lint + format)
 bun run typecheck    # tsc --noEmit
 bun run test         # Vitest + Testing Library
+bun run coverage     # o mesmo, com cobertura; abaixo de 80% falha
 bun run build
 bun run e2e          # Playwright: login real, recarga e logout
 ```
@@ -210,16 +216,41 @@ São três imagens, cada uma com seu `Dockerfile`:
 |---|---|---|
 | `fisioagenda-api` | `backend/` | API, usuário sem privilégio; também roda as migrations e o seed |
 | `fisioagenda-web` | `frontend/` | Caddy + SPA compilado; TLS automático e proxy para API e Keycloak |
-| `fisioagenda-keycloak` | `keycloak/` | Keycloak 26.8.1 com build otimizado e o tema embutido |
+| `fisioagenda-keycloak` | `keycloak/` | Keycloak 26.8.2 com build otimizado e o tema embutido |
 
 `.github/workflows/ci.yaml` roda em todo push e pull request:
 
 | Job | O que verifica |
 |---|---|
-| `backend` | ruff, mypy e pytest contra o Postgres do `compose.yaml` |
-| `frontend` | Biome, `tsc`, Vitest e build |
+| `backend` | ruff, mypy e pytest com cobertura contra o Postgres **e o Keycloak** do `compose.yaml` |
+| `frontend` | Biome, `tsc`, Vitest com cobertura e build |
 | `terraform` | `fmt -check`, `validate`, `terraform test` (provider simulado) e `tflint` |
-| `imagens` | depois dos três: build de cada imagem e Trivy — vulnerabilidade **CRITICAL com correção disponível** reprova |
+| `sonar` | SonarQube Cloud: qualidade, duplicação e cobertura; reprova se o *quality gate* reprovar |
+| `snyk` | Snyk Open Source (dependências), Code (código-fonte) e IaC (Terraform) |
+| `imagens` | depois de todos: build de cada imagem e Trivy — vulnerabilidade **CRITICAL com correção disponível** reprova |
+
+### Qualidade e segurança
+
+Cada ferramenta tem um papel, sem sobreposição:
+
+| Ferramenta | Olha para | Reprova quando |
+|---|---|---|
+| **pytest-cov / Vitest** | cobertura total de cada lado | backend ou frontend abaixo de **80%** (linhas e ramificações) |
+| **SonarQube Cloud** | código novo: cobertura, bugs, *code smells*, duplicação, *hotspots* | o *quality gate* reprova (cobertura do código novo abaixo de 80%, entre outros) |
+| **Snyk** | dependências, código-fonte e Terraform | severidade **alta** — nas dependências, só quando já existe correção |
+| **Trivy** | imagens Docker (sistema e pacotes) | **CRITICAL** com correção disponível |
+
+Ficam fora da conta da cobertura o que não tem lógica: os models (declaração de tabela) e o
+`main.tsx` (só liga as peças no DOM). Para medir localmente:
+
+```bash
+cd backend && uv run pytest --cov            # Postgres e Keycloak no ar
+cd frontend && bun run coverage
+```
+
+O Snyk não lê `uv.lock` nem `bun.lock` no plano gratuito: o CI gera um `requirements.txt` e um
+`yarn.lock` a cada execução, só para ele, sem versioná-los. Os achados aparecem na aba
+**Security** do GitHub, e o `main` fica monitorado no painel do Snyk.
 
 A publicação no GHCR acontece **só em push no `main`**, com SBOM e provenance. A tag é o **SHA
 completo do commit** — nunca `latest` —, então o que roda no servidor é exatamente um commit
