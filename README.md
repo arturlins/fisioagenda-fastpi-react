@@ -216,7 +216,7 @@ São três imagens, cada uma com seu `Dockerfile`:
 |---|---|---|
 | `fisioagenda-api` | `backend/` | API, usuário sem privilégio; também roda as migrations e o seed |
 | `fisioagenda-web` | `frontend/` | Caddy + SPA compilado; TLS automático e proxy para API e Keycloak |
-| `fisioagenda-keycloak` | `keycloak/` | Keycloak 26.8.1 com build otimizado e o tema embutido |
+| `fisioagenda-keycloak` | `keycloak/` | Keycloak 26.8.2 com build otimizado e o tema embutido |
 
 `.github/workflows/ci.yaml` roda em todo push e pull request:
 

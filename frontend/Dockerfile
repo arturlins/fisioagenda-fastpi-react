@@ -8,7 +8,7 @@ COPY . .
 # responde é o Caddy.
 RUN bun run build && rm -f dist/config.json
 
-FROM caddy:2.11.7-alpine
+FROM caddy:2.11.9-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
 RUN DOMINIO_BASE=exemplo.sslip.io TLS_MODO=internal \
     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
