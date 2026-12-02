@@ -73,10 +73,11 @@ jobs:
       - run: bun run build
 
   # Qualidade e cobertura. Roda no PR (comenta e barra o merge pelo quality gate)
-  # e no push de develop e main; push de feat/** já é coberto pelo PR.
+  # e no push do main. O plano gratuito do SonarQube Cloud só analisa a branch
+  # principal e PRs: push em develop ou feat/** seria recusado.
   sonar:
     needs: [backend, frontend]
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
