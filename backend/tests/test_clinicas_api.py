@@ -93,6 +93,22 @@ async def test_put_atualiza_clinica(
     assert resposta.json()["fuso_horario"] == "America/Sao_Paulo"
 
 
+async def test_put_recusa_renomear_para_o_nome_de_outra_clinica(
+    cliente: AsyncClient, como: Any, dono: Usuario, clinica: Clinica, sessao: AsyncSession
+) -> None:
+    outra = Clinica(conta_id=clinica.conta_id, nome=f"Unidade {uuid.uuid4().hex[:6]}")
+    sessao.add(outra)
+    await sessao.flush()
+    como(dono)
+
+    resposta = await cliente.put(
+        f"/api/v1/clinicas/{clinica.public_id}",
+        json=corpo_de_clinica(nome=outra.nome.upper()),
+    )
+
+    assert resposta.status_code == 409
+
+
 async def test_delete_remove_clinica_sem_vinculos(
     cliente: AsyncClient, como: Any, dono: Usuario, clinica: Clinica
 ) -> None:
@@ -206,6 +222,30 @@ async def test_delete_remove_o_vinculo(
 
     assert resposta.status_code == 204
     assert depois.json() == []
+
+
+async def test_put_de_vinculo_inexistente_devolve_404(
+    cliente: AsyncClient, como: Any, dono: Usuario, clinica: Clinica, usuario_comum: Usuario
+) -> None:
+    """Usuário existe na conta, mas não tem vínculo com esta clínica."""
+    como(dono)
+
+    resposta = await cliente.put(
+        f"/api/v1/clinicas/{clinica.public_id}/usuarios/{usuario_comum.public_id}",
+        json={"papel": "comum", "ativo": True},
+    )
+
+    assert resposta.status_code == 404
+
+
+async def test_delete_de_vinculo_de_usuario_inexistente_devolve_404(
+    cliente: AsyncClient, como: Any, dono: Usuario, clinica: Clinica
+) -> None:
+    como(dono)
+
+    resposta = await cliente.delete(f"/api/v1/clinicas/{clinica.public_id}/usuarios/{uuid.uuid4()}")
+
+    assert resposta.status_code == 404
 
 
 async def test_vincular_usuario_de_outra_conta_devolve_404(
