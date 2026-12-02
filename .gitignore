@@ -18,6 +18,7 @@ venv/
 htmlcov/
 .coverage
 .coverage.*
+coverage.xml
 dist/
 build/
 *.egg-info/
@@ -26,6 +27,7 @@ build/
 node_modules/
 frontend/dist/
 frontend/.vite/
+frontend/coverage/
 npm-debug.log*
 pnpm-debug.log*
 

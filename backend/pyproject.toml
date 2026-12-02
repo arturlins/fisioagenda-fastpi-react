@@ -22,6 +22,7 @@ dev = [
     "httpx>=0.28",
     "ruff>=0.8",
     "mypy>=1.13",
+    "pytest-cov>=7.1.0",
 ]
 
 # Aplicação, não biblioteca: não há nada para empacotar nem instalar.
@@ -74,3 +75,28 @@ addopts = "-q --strict-markers"
 markers = [
     "keycloak: exige o Keycloak no ar (docker compose up -d)",
 ]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+# O SQLAlchemy assíncrono roda sobre greenlets: sem isto, o coverage perde o
+# rastreio depois de cada `await` no banco e subnotifica services e repositórios.
+concurrency = ["greenlet", "thread"]
+# Caminhos relativos no coverage.xml: o Sonar resolve a partir da raiz do repo.
+relative_files = true
+omit = [
+    # Declaração de tabela, sem lógica: contaria 100% só por ser importada.
+    "app/models/*",
+]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+
+[tool.coverage.xml]
+output = "coverage.xml"
